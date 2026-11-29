@@ -36,11 +36,17 @@ Alongside this [CHANGELOG.md](CHANGELOG.md), please consult the [UPGRADE.md](UPG
 
 ### Added
 
-- Optional per-node `on_boot` in `nodes`, which overrides `cluster.on_boot` for that VM, for example a worker on a host that is only powered on at times. Unset (the default) inherits the cluster value, so existing callers see no plan change.
-
 ### Removed
 
 ### Fixed
+
+## [7.8.0] - 2026-11-29
+
+This feature release adds an optional per-node autostart setting for the Talos VMs, so that a node which is only started on demand can live in the same cluster as nodes that start with their Proxmox host. It is unset by default, so existing callers see no plan change.
+
+### Added
+
+- Optional per-node `on_boot` in `nodes`, which overrides `cluster.on_boot` for that VM, for example a worker on a host that is only powered on at times. Unset (the default) inherits the cluster value, so existing callers see no plan change ([#306](https://github.com/isejalabs/terraform-proxmox-talos/pull/306)).
 
 ## [7.7.0] - 2026-11-18
 
