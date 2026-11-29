@@ -64,6 +64,7 @@ variable "nodes" {
     dns                  = optional(list(string))
     igpu                 = optional(bool, false)
     mac_address          = optional(string, null)
+    on_boot              = optional(bool) # unset inherits cluster.on_boot
     update               = optional(bool, false)
     talos_config_patches = optional(list(string), )
     # Proxmox startup/shutdown behaviour of the VM. Lower `order` starts first and stops last.

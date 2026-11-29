@@ -59,7 +59,7 @@ The Kubernetes cluster configuration defines its version and network configurati
 | extra_manifests                  | `List` of [`extraManifests`](https://www.talos.dev/v1.11/kubernetes-guides/configuration/inlinemanifests/#extramanifests) in Talos, e.g. experimental GW API features, Flux Controller or Prometheus | `list(string)` | `[]`                |
 | kubelet                          | Kubelet config values(cf. [Talos kubeletConfig](https://www.talos.dev/v1.11/reference/configuration/v1alpha1/config/#Config.machine.kubelet)                                                         | `string`       | `null`              |
 | machine_features                 | Machine features, cf. [Talos featuresConfig](https://www.talos.dev/v1.11/reference/configuration/v1alpha1/config/#Config.machine.features)                                                           | `string`       | `null`              |
-| on_boot                          | Specifies whether all VMs will be started during system boot of the Proxmox server                                                                                                                   | `bool`         | `true`              |
+| on_boot                          | Specifies whether all VMs will be started during system boot of the Proxmox server; a node can override it with its own [`on_boot`](#definition-4)                                                   | `bool`         | `true`              |
 | subnet_mask                      | Network subnet mask                                                                                                                                                                                  | `string`       | `"24"`              |
 | talos_machine_config_version     | [Version of Talos](https://github.com/siderolabs/talos/releases) to use in generated machine configuration. Per default, the version defined in the `image` is used                                  | `string`       | `null`              |
 | vip                              | [Virtual (shared) IP](https://www.talos.dev/v1.11/talos-guides/network/vip/) for building a high-availability controlplane                                                                           | `string`       | `null`              |
@@ -209,6 +209,7 @@ The `nodes` variable defines the Talos VMs that form the cluster. It consists of
 | dns           | List of DNS servers                                                                                        | `list(string)` | `null`                            |
 | igpu          | Passthrough of an iGPU                                                                                     | `bool`         | `false`                           |
 | mac_address   | Custom MAC address, if no auto-assignment desired. Can be chosen from Proxmox' `BC:24:11` range            | `string`       | `null`                            |
+| on_boot       | Whether this VM starts during system boot of the Proxmox server. Unset inherits [`cluster.on_boot`](#definition-1); set it to `false` for a node that is only started on demand | `bool`         | `null` (inherit)                  |
 | startup       | Proxmox [startup and shutdown order](https://pve.proxmox.com/pve-docs/pve-admin-guide.html#qm_startup_and_shutdown) of the VM, as an object with optional `order` (lower values start first and stop last), `up_delay` and `down_delay` (shutdown timeout in seconds before Proxmox kills the VM, Proxmox default 180). Give control planes a lower `order` than workers and raise `down_delay`, because Talos drains the node before it shuts down | `object`       | `null`                            |
 | talos_config_patches | List of paths to Talos [MachineConfig](https://docs.siderolabs.com/talos/v1.12/reference/configuration/v1alpha1/config) patch files, dedicated per node-level, similar to the global-scoped [`talos_config_patches`](#talos_config_patches) variable | `list(string)` | `[]`
 | update        | If set to `true`, the node will get updated to the [`image.update_version`](#definition-3) and/or [`image.update_schematic`](#definition-3). See the [upgrade documentation](upgrade-methods.md#steps-to-upgrade-talos-os) for more details. | `bool`         | `false`                           |
@@ -245,6 +246,7 @@ nodes = {
     dns           = ["1.1.1.1", "9.9.9.9"]
     igpu          = true
     mac_address   = "BC:24:11:2E:C8:02"
+    on_boot       = false   # overrides cluster.on_boot for this VM only
     startup = {
       order      = 2    # workers stop before control planes (use e.g. 1 there)
       down_delay = 600  # seconds Proxmox waits for the guest shutdown, default 180
