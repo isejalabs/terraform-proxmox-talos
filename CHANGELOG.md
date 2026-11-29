@@ -36,6 +36,8 @@ Alongside this [CHANGELOG.md](CHANGELOG.md), please consult the [UPGRADE.md](UPG
 
 ### Added
 
+- Optional per-node `on_boot` in `nodes`, which overrides `cluster.on_boot` for that VM, for example a worker on a host that is only powered on at times. Unset (the default) inherits the cluster value, so existing callers see no plan change.
+
 ### Removed
 
 ### Fixed
